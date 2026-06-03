@@ -33,7 +33,57 @@
 @import "@acko/css/typography.css";
 
 body {
-  font-family: "Euclid Circular B", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #000;
+  color: #0a0a0a;
+}
+
+.serif {
+  font-family: "Young Serif", Georgia, serif;
+}
+
+/* ── Card overrides: sharp, bordered on black bg ── */
+.nd-card {
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0px 0px #000;
+}
+
+/* ── Input fields: tighter, high-contrast ── */
+.acko-text-input-wrapper input,
+.acko-text-input-wrapper {
+  border-radius: 6px !important;
+}
+
+/* ── Progress bar: purple ── */
+.acko-progress-bar-fill {
+  background-color: #7c3aed !important;
+}
+
+/* ── Primary button: black ── */
+.acko-btn-primary {
+  background-color: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+  font-family: "Inter", sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  border-radius: 8px !important;
+}
+.acko-btn-primary:hover:not(:disabled) {
+  background-color: #1a1a1a !important;
+}
+.acko-btn-primary:disabled {
+  background-color: #d1d5db !important;
+  border-color: #d1d5db !important;
+}
+
+/* ── Secondary button ── */
+.acko-btn-secondary {
+  border-radius: 8px !important;
+  font-family: "Inter", sans-serif !important;
+  font-weight: 500 !important;
 }
