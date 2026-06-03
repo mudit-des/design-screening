@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp .acko-tmp/.npmrc ./.npmrc)",
+      "Bash(cp -r .acko-tmp/src ./src)",
+      "Bash(cp -r .acko-tmp/public ./public)",
+      "Bash(npm install *)",
+      "Read(//Users/mudit.sharma/.claude/skills/**)",
+      "Read(//Users/mudit.sharma/.cursor/skills/**)",
+      "Bash(npm run *)",
+      "Bash(mkdir -p \"/Users/mudit.sharma/Working Folder/New Tool/.claude\")",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(printenv ANTHROPIC_API_KEY)",
+      "Bash(cat ~/.claude/.env 2>/dev/null | grep ANTHROPIC | head -1 || cat ~/.config/claude/.env 2>/dev/null | grep ANTHROPIC | head -1 || echo \"not found\")",
+      "Bash(cat ~/.zshrc 2>/dev/null | grep ANTHROPIC || cat ~/.zshenv 2>/dev/null | grep ANTHROPIC || echo \"not found in shell config\")",
+      "Bash(node server.mjs)",
+      "Bash(curl -s http://localhost:3001/api/assess -X POST -F \"linkedinUrl=test\" -F \"role=product-designer\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(list\\(d.keys\\(\\)\\)[:5]\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); [print\\(k,':',str\\(v\\)[:40]\\) for k,v in d.items\\(\\) if 'key' in k.lower\\(\\) or 'api' in k.lower\\(\\) or 'token' in k.lower\\(\\)]\")",
+      "Bash(pkill -f \"node server.mjs\")",
+      "Bash(gh repo *)",
+      "Bash(git init *)",
+      "Bash(git remote *)",
+      "Bash(git add *)"
+    ]
+  }
+}
