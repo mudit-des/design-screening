@@ -102,6 +102,14 @@ SCORING CALIBRATION FOR THIS ROLE:
 `,
 };
 
+const FILTER_LABELS = {
+  experience:   { label: 'Years of experience', values: { 'under-2': 'Under 2 years', '2-4': '2–4 years', '4-6': '4–6 years (target range)', '6-plus': '6+ years' } },
+  ownership:    { label: 'Sustained product area ownership', values: { 'yes-2plus': 'Yes — 2+ years', 'yes-under2': 'Yes — under 2 years', 'no': 'No — project-based only', 'unknown': 'Unknown/unclear' } },
+  craft:        { label: 'Craft fluency', values: { 'both': 'Strong in both interaction & visual', 'interaction-only': 'Primarily interaction/UX', 'visual-only': 'Primarily visual/UI', 'unknown': 'Unknown' } },
+  domain:       { label: 'Domain background', values: { 'insurance-fintech': 'Insurance/Fintech (bonus)', 'regulated': 'Other regulated industry', 'consumer-tech': 'Consumer tech/startup', 'other': 'Other/unclear' } },
+  'ai-tools':   { label: 'AI tools in workflow', values: { 'yes': 'Yes, actively (bonus)', 'mentioned': 'Mentioned but unclear', 'no': 'No evidence' } },
+};
+
 app.post('/api/assess', upload.single('resume'), async (req, res) => {
   const { linkedinUrl, portfolioUrl, role } = req.body;
   const roleLabel = ROLE_LABELS[role] || role;
@@ -124,6 +132,21 @@ app.post('/api/assess', upload.single('resume'), async (req, res) => {
     }
   }
 
+  // Parse HR-provided screening filters
+  let filters = {};
+  try { filters = JSON.parse(req.body.filters || '{}'); } catch { filters = {}; }
+
+  const filterSummary = Object.entries(filters)
+    .filter(([, v]) => v)
+    .map(([k, v]) => {
+      const meta = FILTER_LABELS[k];
+      if (!meta) return null;
+      const valLabel = meta.values[v] || v;
+      return `- ${meta.label}: ${valLabel}`;
+    })
+    .filter(Boolean)
+    .join('\n');
+
   const hasAnyInput = resumeText || linkedinUrl || portfolioUrl;
   if (!hasAnyInput) {
     return res.status(400).json({ error: 'No candidate inputs provided' });
@@ -135,6 +158,7 @@ CANDIDATE INPUTS:
 ${resumeText ? `RESUME TEXT:\n${resumeText}\n` : 'Resume: Not provided\n'}
 LinkedIn: ${linkedinUrl || 'Not provided'}
 Portfolio: ${portfolioUrl || 'Not provided'}
+${filterSummary ? `\nHR SCREENING OBSERVATIONS (pre-filled by recruiter):\n${filterSummary}\n\nUse these observations as additional confirmed context. Where they contradict the resume, note the discrepancy.` : ''}
 
 Assess this candidate honestly and with calibration — not everyone should score high. Use the role brief above to judge fit specifically against what Acko needs.
 

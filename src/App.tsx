@@ -21,10 +21,17 @@ type DesignerRole =
   | "visual-designer"
   | "motion-designer";
 
+interface RoleFilter {
+  id: string;
+  label: string;
+  options: { value: string; label: string }[];
+}
+
 interface Candidate {
   resumeFile: File | null;
   linkedinUrl: string;
   portfolioUrl: string;
+  filters: Record<string, string>;
 }
 
 interface DimensionScore {
@@ -47,12 +54,86 @@ interface AssessmentResult {
 /* ─── Role config ────────────────────────────────────────────────────── */
 
 const ROLE_LABELS: Record<DesignerRole, string> = {
-  "product-designer-2": "Product Designer 2 (Acko)",
+  "product-designer-2": "Product Designer 2",
   "ux-designer": "UX Designer",
   "ui-designer": "UI Designer",
   "product-designer": "Product Designer",
   "visual-designer": "Visual Designer",
   "motion-designer": "Motion Designer",
+};
+
+// JD-derived filter fields per role
+const ROLE_FILTERS: Partial<Record<DesignerRole, RoleFilter[]>> = {
+  "product-designer-2": [
+    {
+      id: "experience",
+      label: "Years of experience",
+      options: [
+        { value: "under-2", label: "Under 2 years" },
+        { value: "2-4", label: "2–4 years" },
+        { value: "4-6", label: "4–6 years ✓ Target range" },
+        { value: "6-plus", label: "6+ years" },
+      ],
+    },
+    {
+      id: "ownership",
+      label: "Sustained product area ownership (2+ yrs)",
+      options: [
+        { value: "yes-2plus", label: "Yes, 2+ years" },
+        { value: "yes-under2", label: "Yes, but under 2 years" },
+        { value: "no", label: "No — project-based only" },
+        { value: "unknown", label: "Unknown / unclear from resume" },
+      ],
+    },
+    {
+      id: "craft",
+      label: "Craft fluency",
+      options: [
+        { value: "both", label: "Strong in both interaction & visual" },
+        { value: "interaction-only", label: "Primarily interaction / UX" },
+        { value: "visual-only", label: "Primarily visual / UI" },
+        { value: "unknown", label: "Unknown" },
+      ],
+    },
+    {
+      id: "domain",
+      label: "Domain background",
+      options: [
+        { value: "insurance-fintech", label: "Insurance / Fintech ⭐ Bonus" },
+        { value: "regulated", label: "Other regulated industry" },
+        { value: "consumer-tech", label: "Consumer tech / startup" },
+        { value: "other", label: "Other / unclear" },
+      ],
+    },
+    {
+      id: "ai-tools",
+      label: "Uses AI tools in design workflow",
+      options: [
+        { value: "yes", label: "Yes, actively ⭐ Bonus" },
+        { value: "mentioned", label: "Mentioned but unclear" },
+        { value: "no", label: "No evidence" },
+      ],
+    },
+  ],
+};
+
+// Role requirement summary shown under the dropdown
+const ROLE_BRIEF: Partial<Record<DesignerRole, { must: string[]; bonus: string[] }>> = {
+  "product-designer-2": {
+    must: [
+      "4–6 yrs experience, 2+ yrs owning a product area",
+      "Fluent in both interaction AND visual design",
+      "Systems thinking: IA, onboarding, design system",
+      "Collaborates with PM & Eng as equal decision-maker",
+      "Can clearly articulate design rationale",
+    ],
+    bonus: [
+      "Insurance / fintech domain",
+      "AI tools in workflow",
+      "Growth design background",
+      "Prototyping or light coding",
+    ],
+  },
 };
 
 async function assessCandidate(
@@ -64,6 +145,7 @@ async function assessCandidate(
   formData.append("linkedinUrl", candidate.linkedinUrl);
   formData.append("portfolioUrl", candidate.portfolioUrl);
   formData.append("role", role);
+  formData.append("filters", JSON.stringify(candidate.filters));
 
   const res = await fetch("/api/assess", { method: "POST", body: formData });
   if (!res.ok) {
@@ -87,12 +169,39 @@ function recColor(rec: AssessmentResult["recommendation"]): "green" | "blue" | "
 }
 
 function getInitials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
+  return name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+}
+
+function RoleBriefCard({ role }: { role: DesignerRole }) {
+  const brief = ROLE_BRIEF[role];
+  if (!brief) return null;
+  return (
+    <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 space-y-3">
+      <Typography variant="label-md" className="text-blue-700">Role Requirements</Typography>
+      <div>
+        <Typography variant="caption" className="text-blue-600 uppercase tracking-wide font-semibold mb-1.5 block">Must have</Typography>
+        <ul className="space-y-1">
+          {brief.must.map((m) => (
+            <li key={m} className="flex gap-2 items-start">
+              <span className="text-blue-400 shrink-0 mt-0.5">•</span>
+              <Typography variant="caption" className="text-blue-800">{m}</Typography>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <Typography variant="caption" className="text-blue-600 uppercase tracking-wide font-semibold mb-1.5 block">Bonus signals ⭐</Typography>
+        <ul className="space-y-1">
+          {brief.bonus.map((b) => (
+            <li key={b} className="flex gap-2 items-start">
+              <span className="text-blue-300 shrink-0 mt-0.5">○</span>
+              <Typography variant="caption" className="text-blue-700">{b}</Typography>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 }
 
 function DropZone({ file, onFile }: { file: File | null; onFile: (f: File) => void }) {
@@ -112,11 +221,9 @@ function DropZone({ file, onFile }: { file: File | null; onFile: (f: File) => vo
   return (
     <div
       className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
-        dragging
-          ? "border-blue-500 bg-blue-50"
-          : file
-          ? "border-green-500 bg-green-50"
-          : "border-gray-300 hover:border-gray-400 bg-gray-50"
+        dragging ? "border-blue-500 bg-blue-50"
+        : file ? "border-green-500 bg-green-50"
+        : "border-gray-300 hover:border-gray-400 bg-gray-50"
       }`}
       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
       onDragLeave={() => setDragging(false)}
@@ -138,9 +245,7 @@ function DropZone({ file, onFile }: { file: File | null; onFile: (f: File) => vo
             </svg>
           </div>
           <Typography variant="body-sm">{file.name}</Typography>
-          <Typography variant="caption" color="secondary">
-            {(file.size / 1024).toFixed(0)} KB — click to replace
-          </Typography>
+          <Typography variant="caption" color="secondary">{(file.size / 1024).toFixed(0)} KB — click to replace</Typography>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-2">
@@ -172,45 +277,36 @@ function AssessmentSkeleton() {
   );
 }
 
-function ResultsPanel({
-  result,
-  role,
-  onReset,
-}: {
+function ResultsPanel({ result, role, onReset }: {
   result: AssessmentResult;
   role: DesignerRole;
   onReset: () => void;
 }) {
   return (
     <div className="space-y-5">
-      {/* Header row */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <Avatar initials={getInitials(result.candidateName)} size="lg" />
           <div>
             <Typography variant="heading-md">{result.candidateName}</Typography>
-            <Typography variant="body-sm" color="secondary">
-              Assessed for {ROLE_LABELS[role]}
-            </Typography>
+            <Typography variant="body-sm" color="secondary">Assessed for {ROLE_LABELS[role]}</Typography>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right">
             <Typography variant="caption" color="secondary">Overall Score</Typography>
-            <Typography variant="heading-lg">{result.overallScore}<span className="text-sm font-normal text-gray-400">/100</span></Typography>
+            <Typography variant="heading-lg">
+              {result.overallScore}<span className="text-sm font-normal text-gray-400">/100</span>
+            </Typography>
           </div>
           <Badge color={recColor(result.recommendation)}>{result.recommendation}</Badge>
         </div>
       </div>
 
       <Separator />
-
-      {/* Summary */}
       <Typography variant="body-sm" color="secondary">{result.summary}</Typography>
-
       <Separator />
 
-      {/* Dimension Scores */}
       <div>
         <Typography variant="heading-sm" className="mb-4">Dimension Breakdown</Typography>
         <div className="space-y-4">
@@ -229,7 +325,6 @@ function ResultsPanel({
 
       <Separator />
 
-      {/* Strengths & Gaps */}
       <div className="grid grid-cols-2 gap-5">
         <div>
           <Typography variant="heading-sm" className="mb-3">Strengths</Typography>
@@ -257,7 +352,6 @@ function ResultsPanel({
 
       <Separator />
 
-      {/* Interview Questions */}
       <div>
         <Typography variant="heading-sm" className="mb-3">Suggested Interview Questions</Typography>
         <ol className="space-y-2 list-decimal list-inside">
@@ -279,7 +373,6 @@ function ResultsPanel({
 /* ─── Main App ───────────────────────────────────────────────────────── */
 
 const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }));
-
 type AppState = "input" | "loading" | "result";
 
 export default function App() {
@@ -288,10 +381,18 @@ export default function App() {
     resumeFile: null,
     linkedinUrl: "",
     portfolioUrl: "",
+    filters: {},
   });
   const [role, setRole] = useState<DesignerRole>("product-designer-2");
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const roleFilters = ROLE_FILTERS[role] ?? [];
+
+  const handleRoleChange = (v: string | string[]) => {
+    setRole((Array.isArray(v) ? v[0] : v) as DesignerRole);
+    setCandidate((c) => ({ ...c, filters: {} }));
+  };
 
   const canAssess =
     candidate.resumeFile !== null ||
@@ -313,14 +414,13 @@ export default function App() {
   };
 
   const handleReset = () => {
-    setCandidate({ resumeFile: null, linkedinUrl: "", portfolioUrl: "" });
+    setCandidate({ resumeFile: null, linkedinUrl: "", portfolioUrl: "", filters: {} });
     setResult(null);
     setState("input");
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top nav */}
       <header className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -340,7 +440,8 @@ export default function App() {
 
       <main className="max-w-5xl mx-auto px-6 py-10">
         <div className="grid grid-cols-5 gap-8">
-          {/* Left: input form */}
+
+          {/* ── Left: input form ── */}
           <div className="col-span-2 space-y-5">
             <div>
               <Typography variant="heading-md">Assess a Designer</Typography>
@@ -351,16 +452,22 @@ export default function App() {
 
             <Card>
               <CardContent className="p-5 space-y-5">
+
+                {/* Role selector */}
                 <Dropdown
                   label="Designer Role"
                   options={ROLE_OPTIONS}
                   value={role}
-                  onChange={(v) => setRole(v as DesignerRole)}
+                  onChange={handleRoleChange}
                   placeholder="Select designer role"
                 />
 
+                {/* Role brief */}
+                <RoleBriefCard role={role} />
+
                 <Separator />
 
+                {/* Resume */}
                 <div>
                   <Typography variant="label-md" className="mb-2 block">Resume</Typography>
                   <DropZone
@@ -371,6 +478,7 @@ export default function App() {
 
                 <Separator />
 
+                {/* LinkedIn + Portfolio */}
                 <TextInput
                   label="LinkedIn Profile"
                   placeholder="linkedin.com/in/username"
@@ -384,6 +492,33 @@ export default function App() {
                   value={candidate.portfolioUrl}
                   onChange={(v) => setCandidate((c) => ({ ...c, portfolioUrl: v }))}
                 />
+
+                {/* Role-specific JD filters */}
+                {roleFilters.length > 0 && (
+                  <>
+                    <Separator />
+                    <div>
+                      <Typography variant="label-md" className="mb-3 block">Screening Filters</Typography>
+                      <div className="space-y-3">
+                        {roleFilters.map((f) => (
+                          <Dropdown
+                            key={f.id}
+                            label={f.label}
+                            options={f.options}
+                            value={candidate.filters[f.id] ?? ""}
+                            onChange={(v) =>
+                              setCandidate((c) => ({
+                                ...c,
+                                filters: { ...c.filters, [f.id]: (Array.isArray(v) ? v[0] : v) as string },
+                              }))
+                            }
+                            placeholder="Select…"
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {error && <Alert variant="error">{error}</Alert>}
 
@@ -405,7 +540,7 @@ export default function App() {
             </Card>
           </div>
 
-          {/* Right: results panel */}
+          {/* ── Right: results panel ── */}
           <div className="col-span-3">
             <Card className="min-h-96">
               <CardHeader className="px-6 py-4 border-b border-gray-100">
@@ -433,16 +568,16 @@ export default function App() {
               </CardContent>
             </Card>
           </div>
+
         </div>
 
-        {/* How it works */}
         {state === "input" && (
           <div className="mt-10">
             <Separator />
             <div className="mt-8 grid grid-cols-3 gap-6 text-center">
               {[
                 { icon: "📄", title: "Upload inputs", desc: "Drop a resume PDF, add a portfolio URL or LinkedIn profile." },
-                { icon: "🤖", title: "AI assessment", desc: "Our model evaluates craft, process, systems thinking, and fit." },
+                { icon: "🤖", title: "AI assessment", desc: "Evaluated against the specific role JD and scoring criteria." },
                 { icon: "📊", title: "Get a report", desc: "Scores per dimension, strengths, gaps, and interview questions." },
               ].map((s) => (
                 <div key={s.title}>
