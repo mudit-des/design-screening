@@ -13,6 +13,7 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 
 const client = new Anthropic();
 
 const ROLE_LABELS = {
+  'product-designer-2': 'Product Designer 2',
   'ux-designer': 'UX Designer',
   'ui-designer': 'UI Designer',
   'product-designer': 'Product Designer',
@@ -21,17 +22,91 @@ const ROLE_LABELS = {
 };
 
 const ROLE_DIMENSIONS = {
-  'product-designer': ['Portfolio Quality', 'Problem Framing', 'Visual Craft', 'Systems Thinking', 'Collaboration & Process'],
-  'ux-designer': ['Portfolio Quality', 'Research & Discovery', 'Information Architecture', 'Interaction Design', 'Visual Execution'],
-  'ui-designer': ['Visual Craft', 'Typography', 'Component Design', 'Design Systems', 'UX Awareness'],
-  'visual-designer': ['Visual Craft', 'Brand & Identity', 'Typography', 'Art Direction', 'Digital Adaptability'],
-  'motion-designer': ['Motion Craft', 'Technical Skills', 'UI Animation', 'Storytelling', 'Collaboration'],
+  'product-designer-2': [
+    'End-to-End Ownership',
+    'Interaction & Visual Craft',
+    'Systems Thinking',
+    'Product Collaboration',
+    'Communication & Rationale',
+  ],
+  'product-designer': [
+    'Portfolio Quality',
+    'Problem Framing',
+    'Visual Craft',
+    'Systems Thinking',
+    'Collaboration & Process',
+  ],
+  'ux-designer': [
+    'Portfolio Quality',
+    'Research & Discovery',
+    'Information Architecture',
+    'Interaction Design',
+    'Visual Execution',
+  ],
+  'ui-designer': [
+    'Visual Craft',
+    'Typography',
+    'Component Design',
+    'Design Systems',
+    'UX Awareness',
+  ],
+  'visual-designer': [
+    'Visual Craft',
+    'Brand & Identity',
+    'Typography',
+    'Art Direction',
+    'Digital Adaptability',
+  ],
+  'motion-designer': [
+    'Motion Craft',
+    'Technical Skills',
+    'UI Animation',
+    'Storytelling',
+    'Collaboration',
+  ],
+};
+
+// Detailed JD context for roles that have a specific brief
+const ROLE_JD = {
+  'product-designer-2': `
+ROLE: Product Designer 2 at Acko (insurance tech, Bengaluru, on-site)
+LEVEL: 4–6 years experience; must have sustained ownership of a product area for at least 2 years.
+
+RESPONSIBILITIES:
+- Own design end-to-end for a core product area (Auto, Health, Life, or Growth): research → flows → interaction design → visual design → shipped experience
+- Collaborate with Product and Engineering as an equal decision-maker on scope and priorities
+- Address structural UX challenges: information architecture, onboarding flows
+- Contribute to and evolve the design system and shared patterns
+- Participate in design critiques; communicate rationale clearly to stakeholders
+
+MUST-HAVE SIGNALS:
+- Fluency in BOTH interaction design and visual design (not one or the other)
+- Evidence of sustained product area ownership, not just project work
+- Systems thinking: IA, onboarding, design system contribution
+- Can walk a room through their reasoning — not just "what" but "why"
+- Proficiency with Figma
+
+BONUS SIGNALS (flag if present):
+- Insurance, fintech, or regulation-heavy domain experience
+- Active use of AI tools in design workflow
+- Growth design background
+- Data collaboration experience
+- Prototyping or light coding ability
+
+SCORING CALIBRATION FOR THIS ROLE:
+- End-to-End Ownership: Does their portfolio show full ownership (discovery → shipped) or only handoff artifacts? Penalise heavily if only execution work is shown.
+- Interaction & Visual Craft: Must be strong in BOTH. A pure visual portfolio with weak interaction = cap at 65. Pure UX with weak visual = cap at 65.
+- Systems Thinking: Look for IA decisions, onboarding work, design system contributions, or component-level thinking. Not just "I used a design system."
+- Product Collaboration: Evidence of working with PM/Eng on decisions, not just receiving briefs. Look for phrases like "we decided", "I pushed back", "aligned with eng on".
+- Communication & Rationale: Are case studies written with clear reasoning? Do they explain trade-offs? Vague portfolios score low here.
+`,
 };
 
 app.post('/api/assess', upload.single('resume'), async (req, res) => {
   const { linkedinUrl, portfolioUrl, role } = req.body;
   const roleLabel = ROLE_LABELS[role] || role;
   const dimensions = ROLE_DIMENSIONS[role] || ROLE_DIMENSIONS['product-designer'];
+  const jdContext = ROLE_JD[role] || '';
 
   let resumeText = '';
   if (req.file) {
@@ -54,16 +129,16 @@ app.post('/api/assess', upload.single('resume'), async (req, res) => {
     return res.status(400).json({ error: 'No candidate inputs provided' });
   }
 
-  const prompt = `You are an expert design recruiter evaluating a candidate for a ${roleLabel} role at a fast-moving insurance tech company.
-
+  const prompt = `You are an expert design recruiter at Acko evaluating a candidate for the ${roleLabel} role.
+${jdContext ? `\nROLE BRIEF:\n${jdContext}` : ''}
 CANDIDATE INPUTS:
 ${resumeText ? `RESUME TEXT:\n${resumeText}\n` : 'Resume: Not provided\n'}
 LinkedIn: ${linkedinUrl || 'Not provided'}
 Portfolio: ${portfolioUrl || 'Not provided'}
 
-Assess this candidate's suitability for the ${roleLabel} role. Be honest and calibrated — not everyone should score high.
+Assess this candidate honestly and with calibration — not everyone should score high. Use the role brief above to judge fit specifically against what Acko needs.
 
-Evaluate across these 5 dimensions specific to this role:
+Evaluate across these 5 dimensions:
 ${dimensions.map((d, i) => `${i + 1}. ${d}`).join('\n')}
 
 Return ONLY a valid JSON object with exactly this structure (no markdown, no explanation):
@@ -71,25 +146,25 @@ Return ONLY a valid JSON object with exactly this structure (no markdown, no exp
   "candidateName": "extract full name from resume text, or 'Candidate' if not found",
   "overallScore": <integer 0-100, weighted average of dimension scores>,
   "recommendation": "<exactly one of: Strong Yes, Yes, Maybe, No>",
-  "summary": "<2-3 sentences: honest calibrated assessment based on evidence found>",
+  "summary": "<2-3 sentences: honest assessment against this specific role's requirements>",
   "dimensions": [
-    {"label": "${dimensions[0]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation>"},
-    {"label": "${dimensions[1]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation>"},
-    {"label": "${dimensions[2]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation>"},
-    {"label": "${dimensions[3]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation>"},
-    {"label": "${dimensions[4]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation>"}
+    {"label": "${dimensions[0]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation tied to role requirements>"},
+    {"label": "${dimensions[1]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation tied to role requirements>"},
+    {"label": "${dimensions[2]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation tied to role requirements>"},
+    {"label": "${dimensions[3]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation tied to role requirements>"},
+    {"label": "${dimensions[4]}", "score": <integer 0-100>, "comment": "<specific evidence-based observation tied to role requirements>"}
   ],
-  "strengths": ["<specific strength from evidence>", "<specific strength from evidence>", "<specific strength from evidence>"],
-  "gaps": ["<specific gap or missing signal>", "<specific gap or missing signal>", "<specific gap or missing signal>"],
-  "interviewQuestions": ["<targeted question based on gaps>", "<targeted question based on gaps>", "<targeted question based on experience>"]
+  "strengths": ["<specific strength relevant to this role>", "<specific strength relevant to this role>", "<specific strength relevant to this role>"],
+  "gaps": ["<specific gap against this role's requirements>", "<specific gap against this role's requirements>", "<specific gap against this role's requirements>"],
+  "interviewQuestions": ["<targeted question to probe a gap or validate a strength>", "<targeted question to probe a gap or validate a strength>", "<targeted question to probe a gap or validate a strength>"]
 }
 
-Scoring guidance:
-- 85-100: Exceptional, rare
-- 70-84: Strong candidate, clear signals
-- 55-69: Potential but notable gaps
-- Below 55: Not a fit or insufficient information
-- If inputs are minimal (only URLs, no resume), keep scores in 50-65 range and note limited information in summary.`;
+General scoring guidance:
+- 85-100: Exceptional — rare, clear evidence of exceeding bar
+- 70-84: Strong candidate, clear signals of fit
+- 55-69: Potential but notable gaps against role requirements
+- Below 55: Not a fit, or insufficient information to assess
+- If only URLs provided (no resume), keep scores in 50-65 range and note limited information.`;
 
   try {
     const message = await client.messages.create({
@@ -99,7 +174,6 @@ Scoring guidance:
     });
 
     const text = message.content[0].type === 'text' ? message.content[0].text.trim() : '';
-    // Strip any accidental markdown code fences
     const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
     const result = JSON.parse(cleaned);
     res.json(result);

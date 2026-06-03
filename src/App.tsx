@@ -14,6 +14,7 @@ import { Avatar } from "@acko/avatar";
 /* ─── Types ─────────────────────────────────────────────────────────── */
 
 type DesignerRole =
+  | "product-designer-2"
   | "ux-designer"
   | "ui-designer"
   | "product-designer"
@@ -46,6 +47,7 @@ interface AssessmentResult {
 /* ─── Role config ────────────────────────────────────────────────────── */
 
 const ROLE_LABELS: Record<DesignerRole, string> = {
+  "product-designer-2": "Product Designer 2 (Acko)",
   "ux-designer": "UX Designer",
   "ui-designer": "UI Designer",
   "product-designer": "Product Designer",
@@ -287,7 +289,7 @@ export default function App() {
     linkedinUrl: "",
     portfolioUrl: "",
   });
-  const [role, setRole] = useState<DesignerRole>("product-designer");
+  const [role, setRole] = useState<DesignerRole>("product-designer-2");
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
