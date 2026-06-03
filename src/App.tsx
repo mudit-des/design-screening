@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { Typography } from "@acko/typography";
 import { Button } from "@acko/button";
+import { Card, CardHeader, CardContent } from "@acko/card";
 import { Badge } from "@acko/badge";
 import { TextInput } from "@acko/text-input";
 import { Dropdown } from "@acko/dropdown";
@@ -175,26 +176,26 @@ function RoleBriefCard({ role }: { role: DesignerRole }) {
   const brief = ROLE_BRIEF[role];
   if (!brief) return null;
   return (
-    <div className="bg-black text-white border border-gray-800 rounded-xl p-4 space-y-3">
-      <p className="text-gray-400 uppercase tracking-widest text-xs font-medium">Role Requirements</p>
+    <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 space-y-3">
+      <Typography variant="label-md" className="text-blue-700">Role Requirements</Typography>
       <div>
-        <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-2">Must have</p>
-        <ul className="space-y-1.5">
+        <Typography variant="caption" className="text-blue-600 uppercase tracking-wide font-semibold mb-1.5 block">Must have</Typography>
+        <ul className="space-y-1">
           {brief.must.map((m) => (
             <li key={m} className="flex gap-2 items-start">
-              <span className="text-purple-500 shrink-0 mt-0.5">•</span>
-              <Typography variant="caption" className="text-gray-300">{m}</Typography>
+              <span className="text-blue-400 shrink-0 mt-0.5">•</span>
+              <Typography variant="caption" className="text-blue-800">{m}</Typography>
             </li>
           ))}
         </ul>
       </div>
       <div>
-        <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-2">Bonus signals ⭐</p>
-        <ul className="space-y-1.5">
+        <Typography variant="caption" className="text-blue-600 uppercase tracking-wide font-semibold mb-1.5 block">Bonus signals ⭐</Typography>
+        <ul className="space-y-1">
           {brief.bonus.map((b) => (
             <li key={b} className="flex gap-2 items-start">
-              <span className="text-gray-600 shrink-0 mt-0.5">○</span>
-              <Typography variant="caption" className="text-gray-400">{b}</Typography>
+              <span className="text-blue-300 shrink-0 mt-0.5">○</span>
+              <Typography variant="caption" className="text-blue-700">{b}</Typography>
             </li>
           ))}
         </ul>
@@ -220,9 +221,9 @@ function DropZone({ file, onFile }: { file: File | null; onFile: (f: File) => vo
   return (
     <div
       className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
-        dragging ? "border-purple-500 bg-purple-50"
-        : file ? "border-black bg-gray-50"
-        : "border-black bg-white hover:bg-gray-50"
+        dragging ? "border-blue-500 bg-blue-50"
+        : file ? "border-green-500 bg-green-50"
+        : "border-gray-300 hover:border-gray-400 bg-gray-50"
       }`}
       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
       onDragLeave={() => setDragging(false)}
@@ -238,8 +239,8 @@ function DropZone({ file, onFile }: { file: File | null; onFile: (f: File) => vo
       />
       {file ? (
         <div className="flex flex-col items-center gap-2">
-          <div className="w-9 h-9 rounded-full bg-black flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center">
+            <svg className="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
@@ -293,10 +294,10 @@ function ResultsPanel({ result, role, onReset }: {
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-0.5">Overall Score</p>
-            <p className="serif text-5xl font-normal text-purple-600 leading-none">
-              {result.overallScore}<span className="text-lg font-normal text-gray-400">/100</span>
-            </p>
+            <Typography variant="caption" color="secondary">Overall Score</Typography>
+            <Typography variant="heading-lg">
+              {result.overallScore}<span className="text-sm font-normal text-gray-400">/100</span>
+            </Typography>
           </div>
           <Badge color={recColor(result.recommendation)}>{result.recommendation}</Badge>
         </div>
@@ -307,7 +308,7 @@ function ResultsPanel({ result, role, onReset }: {
       <Separator />
 
       <div>
-        <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-4">Dimension Breakdown</p>
+        <Typography variant="heading-sm" className="mb-4">Dimension Breakdown</Typography>
         <div className="space-y-4">
           {result.dimensions.map((d) => (
             <div key={d.label}>
@@ -326,7 +327,7 @@ function ResultsPanel({ result, role, onReset }: {
 
       <div className="grid grid-cols-2 gap-5">
         <div>
-          <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-3">Strengths</p>
+          <Typography variant="heading-sm" className="mb-3">Strengths</Typography>
           <ul className="space-y-2">
             {result.strengths.map((s) => (
               <li key={s} className="flex gap-2 items-start">
@@ -337,7 +338,7 @@ function ResultsPanel({ result, role, onReset }: {
           </ul>
         </div>
         <div>
-          <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-3">Gaps</p>
+          <Typography variant="heading-sm" className="mb-3">Gaps</Typography>
           <ul className="space-y-2">
             {result.gaps.map((g) => (
               <li key={g} className="flex gap-2 items-start">
@@ -352,7 +353,7 @@ function ResultsPanel({ result, role, onReset }: {
       <Separator />
 
       <div>
-        <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-3">Suggested Interview Questions</p>
+        <Typography variant="heading-sm" className="mb-3">Suggested Interview Questions</Typography>
         <ol className="space-y-2 list-decimal list-inside">
           {result.interviewQuestions.map((q) => (
             <li key={q}>
@@ -419,19 +420,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-black">
-      {/* Header */}
-      <header className="bg-black px-6 py-4 border-b border-gray-900">
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
-              <svg className="w-4 h-4 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
               </svg>
             </div>
             <div>
-              <p className="serif text-white text-lg leading-tight">DesignHire</p>
-              <p className="text-gray-500 text-xs">Designer Recruitment Tool</p>
+              <Typography variant="heading-sm">DesignHire</Typography>
+              <Typography variant="caption" color="secondary">Designer Recruitment Tool</Typography>
             </div>
           </div>
           <Badge color="blue">HR Internal</Badge>
@@ -444,125 +444,129 @@ export default function App() {
           {/* ── Left: input form ── */}
           <div className="col-span-2 space-y-5">
             <div>
-              <h1 className="serif text-4xl text-white leading-tight">Assess a Designer</h1>
-              <p className="text-gray-500 text-sm mt-2">
+              <Typography variant="heading-md">Assess a Designer</Typography>
+              <Typography variant="body-sm" color="secondary" className="mt-1">
                 Upload a resume, portfolio, or LinkedIn to get an instant eligibility assessment.
-              </p>
+              </Typography>
             </div>
 
-            <div className="nd-card p-5 space-y-5">
+            <Card>
+              <CardContent className="p-5 space-y-5">
 
-              {/* Role selector */}
-              <Dropdown
-                label="Designer Role"
-                options={ROLE_OPTIONS}
-                value={role}
-                onChange={handleRoleChange}
-                placeholder="Select designer role"
-              />
-
-              {/* Role brief */}
-              <RoleBriefCard role={role} />
-
-              <Separator />
-
-              {/* Resume */}
-              <div>
-                <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-2">Resume</p>
-                <DropZone
-                  file={candidate.resumeFile}
-                  onFile={(f) => setCandidate((c) => ({ ...c, resumeFile: f }))}
+                {/* Role selector */}
+                <Dropdown
+                  label="Designer Role"
+                  options={ROLE_OPTIONS}
+                  value={role}
+                  onChange={handleRoleChange}
+                  placeholder="Select designer role"
                 />
-              </div>
 
-              <Separator />
+                {/* Role brief */}
+                <RoleBriefCard role={role} />
 
-              {/* LinkedIn + Portfolio */}
-              <TextInput
-                label="LinkedIn Profile"
-                placeholder="linkedin.com/in/username"
-                value={candidate.linkedinUrl}
-                onChange={(v) => setCandidate((c) => ({ ...c, linkedinUrl: v }))}
-              />
+                <Separator />
 
-              <TextInput
-                label="Portfolio / Behance / Dribbble"
-                placeholder="behance.net/username"
-                value={candidate.portfolioUrl}
-                onChange={(v) => setCandidate((c) => ({ ...c, portfolioUrl: v }))}
-              />
+                {/* Resume */}
+                <div>
+                  <Typography variant="label-md" className="mb-2 block">Resume</Typography>
+                  <DropZone
+                    file={candidate.resumeFile}
+                    onFile={(f) => setCandidate((c) => ({ ...c, resumeFile: f }))}
+                  />
+                </div>
 
-              {/* Role-specific JD filters */}
-              {roleFilters.length > 0 && (
-                <>
-                  <Separator />
-                  <div>
-                    <p className="text-gray-500 uppercase tracking-widest text-xs font-medium mb-3">Screening Filters</p>
-                    <div className="space-y-3">
-                      {roleFilters.map((f) => (
-                        <Dropdown
-                          key={f.id}
-                          label={f.label}
-                          options={f.options}
-                          value={candidate.filters[f.id] ?? ""}
-                          onChange={(v) =>
-                            setCandidate((c) => ({
-                              ...c,
-                              filters: { ...c.filters, [f.id]: (Array.isArray(v) ? v[0] : v) as string },
-                            }))
-                          }
-                          placeholder="Select…"
-                        />
-                      ))}
+                <Separator />
+
+                {/* LinkedIn + Portfolio */}
+                <TextInput
+                  label="LinkedIn Profile"
+                  placeholder="linkedin.com/in/username"
+                  value={candidate.linkedinUrl}
+                  onChange={(v) => setCandidate((c) => ({ ...c, linkedinUrl: v }))}
+                />
+
+                <TextInput
+                  label="Portfolio / Behance / Dribbble"
+                  placeholder="behance.net/username"
+                  value={candidate.portfolioUrl}
+                  onChange={(v) => setCandidate((c) => ({ ...c, portfolioUrl: v }))}
+                />
+
+                {/* Role-specific JD filters */}
+                {roleFilters.length > 0 && (
+                  <>
+                    <Separator />
+                    <div>
+                      <Typography variant="label-md" className="mb-3 block">Screening Filters</Typography>
+                      <div className="space-y-3">
+                        {roleFilters.map((f) => (
+                          <Dropdown
+                            key={f.id}
+                            label={f.label}
+                            options={f.options}
+                            value={candidate.filters[f.id] ?? ""}
+                            onChange={(v) =>
+                              setCandidate((c) => ({
+                                ...c,
+                                filters: { ...c.filters, [f.id]: (Array.isArray(v) ? v[0] : v) as string },
+                              }))
+                            }
+                            placeholder="Select…"
+                          />
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
 
-              {error && <Alert variant="error">{error}</Alert>}
+                {error && <Alert variant="error">{error}</Alert>}
 
-              <Button
-                variant="primary"
-                className="w-full"
-                disabled={!canAssess || state === "loading"}
-                onClick={handleAssess}
-              >
-                {state === "loading" ? "Assessing…" : "Assess Candidate"}
-              </Button>
+                <Button
+                  variant="primary"
+                  className="w-full"
+                  disabled={!canAssess || state === "loading"}
+                  onClick={handleAssess}
+                >
+                  {state === "loading" ? "Assessing…" : "Assess Candidate"}
+                </Button>
 
-              {!canAssess && (
-                <Typography variant="caption" color="secondary" align="center">
-                  Add at least one input to assess
-                </Typography>
-              )}
-            </div>
+                {!canAssess && (
+                  <Typography variant="caption" color="secondary" align="center">
+                    Add at least one input to assess
+                  </Typography>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
           {/* ── Right: results panel ── */}
           <div className="col-span-3">
-            <div className="nd-card min-h-96">
-              <div className="px-6 py-4 border-b border-gray-200">
-                <p className="text-gray-500 uppercase tracking-widest text-xs font-medium">
+            <Card className="min-h-96">
+              <CardHeader className="px-6 py-4 border-b border-gray-100">
+                <Typography variant="heading-sm">
                   {state === "result" ? "Assessment Results" : "Results"}
-                </p>
-              </div>
-              <div className="p-6">
+                </Typography>
+              </CardHeader>
+              <CardContent className="p-6">
                 {state === "input" && (
                   <div className="flex flex-col items-center justify-center py-16 text-center">
-                    <h2 className="serif text-4xl text-gray-900 leading-snug mb-4 whitespace-pre-line">
-                      {"Drop a resume,\nget an honest read."}
-                    </h2>
-                    <p className="text-gray-400 text-sm max-w-xs">
+                    <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+                      <svg className="w-8 h-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <Typography variant="body-sm" color="secondary" className="max-w-xs">
                       Upload a resume or add a LinkedIn / portfolio link, then click "Assess Candidate" to see the evaluation.
-                    </p>
+                    </Typography>
                   </div>
                 )}
                 {state === "loading" && <AssessmentSkeleton />}
                 {state === "result" && result && (
                   <ResultsPanel result={result} role={role} onReset={handleReset} />
                 )}
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           </div>
 
         </div>
@@ -578,8 +582,8 @@ export default function App() {
               ].map((s) => (
                 <div key={s.title}>
                   <div className="text-3xl mb-2">{s.icon}</div>
-                  <p className="text-white font-medium text-sm">{s.title}</p>
-                  <p className="text-gray-500 text-xs mt-1">{s.desc}</p>
+                  <Typography variant="label-md">{s.title}</Typography>
+                  <Typography variant="caption" color="secondary" className="mt-1">{s.desc}</Typography>
                 </div>
               ))}
             </div>
